@@ -52,13 +52,15 @@
 ├── rules/
 │   ├── narrative-engineering.md    # 因果叙事、MVP 分层与轻量扫读锚点规范
 │   ├── structure-editing.md        # Stage 3 结构重构、去重瘦身与版式选择规范
-│   └── diagramming.md              # 场景配图路由、SVG 裸图规范与自检步骤
+│   ├── diagramming.md              # 场景配图路由、SVG 裸图规范与自检步骤
+│   └── gdocs-styling.md            # 可选：Google Docs 工程配色与表格美化规范
 ├── reviewers/
 │   └── r1-engineering.md           # Stage 2 零上下文盲读 + 工程核查清单
 ├── references/
 │   └── humanizer-zh.md             # Stage 4 去 AI 味与事实保真终审层
 ├── scripts/
-│   └── render-diagram.sh           # 读取 SVG viewBox 并导出 2x PNG 的脚本
+│   ├── render-diagram.sh           # 读取 SVG viewBox 并导出 2x PNG 的脚本
+│   └── style-gdoc.py               # 可选：通过 gwscli 一键美化 Google Docs 排版
 ├── assets/
 │   └── workflow.png                # 工作流示意图
 └── LICENSE
@@ -88,6 +90,7 @@ git clone https://github.com/2065037421/TECH-WRITING-SKILL.git .cursor/skills/te
 
 - **文档写作与润色**：无额外外部依赖。
 - **2x PNG 矢量配图导出**：`scripts/render-diagram.sh` 依赖本机已安装 `Google Chrome` 或 `Chromium` 以及 `python3`（用于解析 SVG `viewBox` 宽高）。若环境无 Chrome，仍可直接输出 HTML/SVG 源码或改用 Mermaid / Excalidraw。
+- **Google Docs 一键排版美化（可选）**：`scripts/style-gdoc.py` 依赖 `gwscli` 与 `python3`，仅在交付到 Google Docs 时按需使用。
 
 ---
 

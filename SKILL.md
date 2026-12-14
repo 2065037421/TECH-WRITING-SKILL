@@ -54,3 +54,6 @@ description: 面向中文技术与工程文档的写作、润色与配图 Skill�
 3. **执行事实保真门禁**：确认未新增原素材不存在的数据、未把“可能/暂估/计划”改成“确定/已完成”、未误删关键边界条件或 `TODO` 留白。
 
 通过后直接交付干净终稿 `Finish`。
+
+### 可选美化：Google Docs 排版（按需触发）
+若文档最终交付到 Google Docs 且环境已安装 `gwscli`，可询问用户或按需读取 [rules/gdocs-styling.md](rules/gdocs-styling.md)，调用 `scripts/style-gdoc.py` 一键套用工程配色（深蓝标题层级、深蓝白字表头、斑马纹与 P0/P1 语义高亮）。写本地 Markdown 或其他平台时跳过此步。
