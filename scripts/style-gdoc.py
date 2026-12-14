@@ -236,6 +236,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--doc-id", required=True, help="Google Docs document ID")
     parser.add_argument("--tab-id", help="Target tab ID (defaults to the first tab)")
+    parser.add_argument("--keep-pages", action="store_true", help="Keep the existing page mode")
     parser.add_argument("--dry-run", action="store_true", help="Print request counts without writing")
     parser.add_argument("--batch-size", type=int, default=40, help="Requests per batch (default: 40)")
     args = parser.parse_args()
@@ -246,6 +247,14 @@ def main():
         document = json.loads(run_gwscli("read_doc", args.doc_id))["content"]
         content, tab_id = select_body(document, args.tab_id)
         styles = StyleRequests(tab_id)
+        if not args.keep_pages:
+            styles.requests.append({
+                "updateDocumentStyle": {
+                    "documentStyle": {"documentFormat": {"documentMode": "PAGELESS"}},
+                    "fields": "documentFormat.documentMode",
+                    **styles.tab_fields,
+                },
+            })
         styles.style_content(content)
         if not args.dry_run:
             apply_batches(args.doc_id, styles.requests, args.batch_size)
@@ -253,7 +262,12 @@ def main():
         print(f"style-gdoc: {error}", file=sys.stderr)
         return 1
 
-    counts = dict.fromkeys(("updateTextStyle", "updateParagraphStyle", "updateTableCellStyle"), 0)
+    counts = dict.fromkeys((
+        "updateTextStyle",
+        "updateParagraphStyle",
+        "updateTableCellStyle",
+        "updateDocumentStyle",
+    ), 0)
     for request in styles.requests:
         counts[next(iter(request))] += 1
     action = "Planned" if args.dry_run else "Applied"
