@@ -17,14 +17,9 @@ WHITE = "FFFFFF"
 
 HEADING_STYLES = {
     "TITLE": (INDIGO, 20),
-    "HEADING_1": (INDIGO, 16),
-    "HEADING_2": (NAVY, 14),
-    "HEADING_3": (COBALT, 11.5),
-}
-HEADING_SPACING = {
-    "HEADING_1": (14, 6),
-    "HEADING_2": (12, 4),
-    "HEADING_3": (8, 3),
+    "HEADING_1": (NAVY, 15),
+    "HEADING_2": (COBALT, 12.5),
+    "HEADING_3": (COBALT, 11),
 }
 MONOSPACE = re.compile(
     r"\b(?:mono(?:space)?|courier|consolas|menlo|monaco|inconsolata|"
@@ -37,6 +32,14 @@ HIGH_RISK = re.compile(r"\b(?:P1|高)\b", re.IGNORECASE)
 
 def points(magnitude):
     return {"magnitude": magnitude, "unit": "PT"}
+
+
+HEADING_SPACING = {
+    "TITLE": {"lineSpacing": 130, "spaceBelow": points(10)},
+    "HEADING_1": {"lineSpacing": 135, "spaceAbove": points(20), "spaceBelow": points(8)},
+    "HEADING_2": {"lineSpacing": 140, "spaceAbove": points(14), "spaceBelow": points(6)},
+    "HEADING_3": {"lineSpacing": 140, "spaceAbove": points(10), "spaceBelow": points(4)},
+}
 
 
 def color(hex_rgb):
@@ -117,21 +120,26 @@ class StyleRequests:
         paragraph = element["paragraph"]
         text = paragraph_text(paragraph)
         if not text.strip():
+            if in_table:
+                self.add_range("paragraphStyle", {"lineSpacing": 140}, element)
             return
 
         named_style = paragraph.get("paragraphStyle", {}).get("namedStyleType", "NORMAL_TEXT")
         paragraph_style = {}
         if in_table:
+            paragraph_style["lineSpacing"] = 140
             if cell_text_style is not None:
                 self.add_range("textStyle", cell_text_style, element)
         elif named_style in HEADING_STYLES:
             self.add_range("textStyle", text_style(*HEADING_STYLES[named_style], bold=True), element)
-            if named_style in HEADING_SPACING:
-                above, below = HEADING_SPACING[named_style]
-                paragraph_style.update(spaceAbove=points(above), spaceBelow=points(below))
+            paragraph_style.update(HEADING_SPACING[named_style])
         elif named_style == "NORMAL_TEXT":
             self.add_range("textStyle", text_style(CHARCOAL, 10.5), element)
-            paragraph_style.update(lineSpacing=115, spaceBelow=points(4))
+            paragraph_style["lineSpacing"] = 155
+            if "bullet" in paragraph:
+                paragraph_style.update(spaceAbove=points(2), spaceBelow=points(8))
+            else:
+                paragraph_style["spaceBelow"] = points(7)
             for run_element in paragraph.get("elements", []):
                 run = run_element.get("textRun", {})
                 font = run.get("textStyle", {}).get("weightedFontFamily", {}).get("fontFamily", "")
@@ -142,6 +150,10 @@ class StyleRequests:
             paragraph_style.update(
                 shading={"backgroundColor": color(SLATE_TINT)},
                 borderLeft={**border(NAVY, 2.25), "padding": points(6)},
+                indentFirstLine=points(8),
+                indentStart=points(8),
+                spaceAbove=points(8),
+                spaceBelow=points(10),
             )
         if paragraph_style:
             self.add_range("paragraphStyle", paragraph_style, element)
@@ -190,24 +202,30 @@ class StyleRequests:
         if row_index == 0:
             return {
                 "backgroundColor": color(NAVY),
-                "paddingTop": points(5),
-                "paddingBottom": points(5),
-                "paddingLeft": points(6),
-                "paddingRight": points(6),
+                "paddingTop": points(6),
+                "paddingBottom": points(6),
+                "paddingLeft": points(8),
+                "paddingRight": points(8),
             }, text_style(WHITE, 10, bold=True)
 
+        padding = {
+            "paddingTop": points(5),
+            "paddingBottom": points(5),
+            "paddingLeft": points(8),
+            "paddingRight": points(8),
+        }
         text = "\n".join(
             paragraph_text(element["paragraph"]).strip()
             for element in content if "paragraph" in element
         ).strip()
         if len(text) <= 20:
             if CRITICAL_RISK.search(text):
-                return {"backgroundColor": color("FEF2F2")}, text_style("B91C1C", 9.5, bold=True)
+                return {**padding, "backgroundColor": color("FEF2F2")}, text_style("B91C1C", 9.5, bold=True)
             if "极高" not in text and HIGH_RISK.search(text):
-                return {"backgroundColor": color("FFFBEB")}, text_style("B45309", 9.5, bold=True)
+                return {**padding, "backgroundColor": color("FFFBEB")}, text_style("B45309", 9.5, bold=True)
 
         background = SLATE_TINT if row_index % 2 else WHITE
-        return {"backgroundColor": color(background)}, text_style(CHARCOAL, 9.5)
+        return {**padding, "backgroundColor": color(background)}, text_style(CHARCOAL, 9.5)
 
 
 def run_gwscli(action, doc_id, *args):
