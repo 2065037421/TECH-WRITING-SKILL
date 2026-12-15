@@ -57,7 +57,11 @@
 ├── reviewers/
 │   └── r1-engineering.md           # Stage 2 零上下文盲读 + 工程核查清单
 ├── references/
-│   └── humanizer-zh.md             # Stage 4 去 AI 味与事实保真终审层
+│   ├── humanizer-zh.md             # Stage 4 去 AI 味与事实保真终审层
+│   ├── voice.example.md            # 可选：个人文风样本模板（本地复制为 voice.md 生效）
+│   └── style-samples/              # 按文体拆分的公开工程文档语感参考样本
+│       ├── postmortem.md           # 故障复盘样本（节译自 Cloudflare / GitHub）
+│       └── design-rfc.md           # 架构设计与 RFC 样本（节译自 CockroachDB / TiKV）
 ├── scripts/
 │   ├── render-diagram.sh           # 读取 SVG viewBox 并导出 2x PNG 的脚本
 │   └── style-gdoc.py               # 可选：通过 gwscli 一键美化 Google Docs 排版
@@ -85,6 +89,10 @@ git clone https://github.com/2065037421/TECH-WRITING-SKILL.git ~/.gemini/config/
 # Cursor（项目级或全局）
 git clone https://github.com/2065037421/TECH-WRITING-SKILL.git .cursor/skills/tech-writing
 ```
+
+### 可选：对齐个人文风
+
+如果希望文档更贴近你自己的表达习惯，可以将 `references/voice.example.md` 复制为 `references/voice.md`（已被 `.gitignore` 忽略），贴入 2～3 段自己平时最顺口的技术文字（约 300～600 字）。起草与终审阶段会自动优先参考其中的句长与语气。
 
 ### 依赖说明
 

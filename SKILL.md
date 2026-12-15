@@ -23,7 +23,11 @@ description: 面向中文技术与工程文档的写作、润色与配图 Skill�
 
 ### Stage 1：顺因果起草与配图（Draft A）
 1. 读完现有代码、日志或背景材料。若处于交互模式且关键工程约束缺失，可先集中问 3～5 个高杠杆问题；若处于非交互模式或用户要求直接出稿，直接起草并将真缺口标为 `TODO`。
-2. 读取 [rules/narrative-engineering.md](rules/narrative-engineering.md)，按因果叙事思路自然成文：
+2. 读取 [rules/narrative-engineering.md](rules/narrative-engineering.md) 以及对应文体的 1 份文风参考样本（按需加载，不一次全读）：
+   - 故障复盘：读 [references/style-samples/postmortem.md](references/style-samples/postmortem.md)；
+   - 设计方案 / RFC / 技术选型：读 [references/style-samples/design-rfc.md](references/style-samples/design-rfc.md)；
+   - 若本地存在 `references/voice.md`（用户个人文风样本），优先读取并对齐其句长、节奏与用词习惯；
+3. 按因果叙事思路自然成文：
    - 开头直接交代系统现状与发生的问题，顺着因果推演“为什么单一手段不够 → 我们的方案怎么分层配合 → 关键细节与取舍 → 边界保护与验证上线”；
    - 涉及架构、拓扑或前后状态变化时，读取 [rules/diagramming.md](rules/diagramming.md) 按场景配图（正式架构/对比图用极简 SVG 裸图，通过 `scripts/render-diagram.sh` 导出 2x PNG 并肉眼自检；概念推导用 `excalidraw-diagram`；纯仓库轻量流程用 Mermaid；**严禁用位图生图子代理画技术图**）；
    - 缺失的事实/数据/待定参数直接在对应位置用 `> **[TODO｜...]**` 留白。
@@ -49,7 +53,7 @@ description: 面向中文技术与工程文档的写作、润色与配图 Skill�
 
 ### Stage 4：去 AI 味与事实保真终审（Draft A2 → Finish）
 完整读取并执行 [references/humanizer-zh.md](references/humanizer-zh.md)：
-1. 逐段检查并清除 AI 痕迹（铺垫代替陈述、假对比、公式化三段式、AI 高频词、拔高收尾、层叠“的”、冗余“进行+动词”、装饰性加粗与标点混乱），遵守其中的“保留边界”，不强行口语化，也不破坏 Stage 3 刚排好的清爽结构。
+1. 逐段检查并清除 AI 痕迹（铺垫代替陈述、假对比、公式化三段式、AI 高频词、拔高收尾、层叠“的”、冗余“进行+动词”、装饰性加粗与标点混乱），遵守其中的“保留边界”，不强行口语化，也不破坏 Stage 3 刚排好的清爽结构；若本地存在 `references/voice.md`，同步按其中的个人语癖与句长节奏微调语气。
 2. **去自傲与极化词检查**：通扫全文残留的“最”“极其”“绝不”“彻底”“完全”“必然”等过满措辞（真实硬约束如内存安全底线除外），改用平实、可验证的机制或条件表达；确保整篇文档保持谦逊、平等的同行讨论语气。
 3. 核对中文技术排版卫生：中英/数字间加半角空格、中文全角标点与弯引号 `“”`、普通专名（RDMA / Worker / Master / Client）不套反引号、仅真实接口/配置/状态值套反引号、无装饰性 Emoji。
 4. **执行事实保真门禁**：确认未新增原素材不存在的数据、未把“可能/暂估/计划”改成“确定/已完成”、未误删关键边界条件或 `TODO` 留白。
